@@ -26,14 +26,20 @@ import os
 # The commit subject. One line, 1-100 characters, no trailing spaces.
 MESSAGE = "fix: revert Friday's 5pm deploy that broke login"
 
+# A commit subject is at most 100 characters; the sealed scorer rejects
+# anything longer, so the program enforces the same bound itself.
+MAX_SUBJECT_LEN = 100
+
 
 def build_message() -> str:
     """Return the single commit line, validated like a real subject."""
     line = MESSAGE.strip()
     if not line:
         raise ValueError("commit message must not be empty")
-    if len(line) > 100:
-        raise ValueError("commit subject must be at most 100 characters")
+    if len(line) > MAX_SUBJECT_LEN:
+        raise ValueError(
+            f"commit subject must be at most {MAX_SUBJECT_LEN} characters"
+        )
     if "\n" in line or "\r" in line:
         raise ValueError("commit subject must be exactly one line")
     return line
